@@ -1,6 +1,6 @@
 # selenium-browserstack-suite
 
-[![Tests](https://github.com/rohantiwari9573/selenium-browserstack-suite/actions/workflows/tests.yml/badge.svg)](https://github.com/rohantiwari9573/selenium-browserstack-suite/actions/workflows/tests.yml)
+[![Tests](https://github.com/rohantiwari9573/selenium-browserstack-suite/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rohantiwari9573/selenium-browserstack-suite/actions/workflows/tests.yml)
 
 UI test automation for the [Sauce Demo](https://www.saucedemo.com) shop, built with
 **Python, Selenium 4 and Pytest** using the **Page Object Model**. The same tests run:
@@ -20,6 +20,10 @@ UI test automation for the [Sauce Demo](https://www.saucedemo.com) shop, built w
 | Logout    | returns to login, inventory is protected after logout |
 
 Markers: `smoke` (fast critical path), `regression` (everything), `e2e` (complete purchase).
+
+## Results
+
+Last full BrowserStack run: 110 sessions across 5 platforms (Chrome/Firefox on Windows 11, Safari on macOS, real Galaxy S23 and iPhone 15) — 105 passed, 5 expected failures, 6m 24s with 5 parallel sessions.
 
 ## Project structure
 
@@ -119,8 +123,8 @@ below your plan's parallel-session limit, or extra sessions queue.
 `.github/workflows/tests.yml` has two jobs:
 
 - **local-chrome**: every push and PR; headless Chrome on Ubuntu; uploads report + screenshots as artifacts.
-- **browserstack**: pushes to `main` and manual runs (*Actions → Tests → Run workflow*);
-  runs with `-n 5`. It skips cleanly if the secrets aren't set.
+- **browserstack**: manual only (*Actions → Tests → Run workflow*, or `gh workflow run tests.yml`),
+  so pushes don't use up BrowserStack minutes. Runs with `-n 5` and skips cleanly if the secrets aren't set.
 
 Add the secrets once:
 
