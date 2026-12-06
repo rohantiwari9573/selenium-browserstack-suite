@@ -206,6 +206,10 @@ def _mark_browserstack_session(driver, item) -> None:
         crash = getattr(failed_report.longrepr, "reprcrash", None)
         reason = crash.message.splitlines()[0] if crash else str(failed_report.longrepr).strip().splitlines()[-1]
         reason = reason[:250]  # keep the dashboard message short
+    elif getattr(getattr(item, "rep_call", None), "wasxfail", None):
+        # An xfail test failed exactly as expected (a known bug). The session is
+        # "passed" for the suite, but say why instead of "All assertions passed".
+        status, reason = "passed", f"Expected failure (xfail): {item.rep_call.wasxfail}"[:250]
     else:
         status, reason = "passed", "All assertions passed"
 
