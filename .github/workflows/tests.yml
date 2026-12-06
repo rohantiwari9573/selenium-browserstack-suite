@@ -39,11 +39,12 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 2) Cross-browser run on BrowserStack (5 platforms from config/platforms.json).
-  #    Runs on pushes to main and when started manually.
+  #    Manual only (Actions -> Tests -> Run workflow, or `gh workflow run tests.yml`)
+  #    so pushes don't use up BrowserStack testing minutes.
   # ---------------------------------------------------------------------------
   browserstack:
     needs: local-chrome # don't spend BrowserStack minutes if the basic suite is broken
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
