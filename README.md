@@ -204,13 +204,3 @@ relaxes it with `-Dhudson.model.DirectoryBrowserSupport.CSP=`. On another Jenkin
 
 **Too many parallel sessions / sessions queued**
 Lower `-n` to match your BrowserStack plan's parallel limit.
-
-## What I learned
-
-_(Edit this section in your own words.)_
-
-- Page Object Model keeps locators out of tests: when the UI changes, one file changes.
-- Explicit waits make tests fast *and* stable; fixed sleeps make them slow *and* flaky.
-- `webdriver.Remote` + capabilities is all it takes to move from a local browser to a cloud grid.
-- Running against real mobile devices surfaces issues desktop browsers never show.
-- …
