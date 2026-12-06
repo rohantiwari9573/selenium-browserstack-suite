@@ -1,0 +1,88 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1) Full suite in headless Chrome on a GitHub-hosted Ubuntu runner.
+  #    Runs on every push and pull request. No secrets needed.
+  # ---------------------------------------------------------------------------
+  local-chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Ubuntu runners ship with Google Chrome. Selenium Manager downloads the
+      # matching chromedriver automatically.
+      - name: Run tests (headless Chrome)
+        run: pytest --headless -n 4 --html=reports/local-chrome-report.html
+
+      - name: Upload report and screenshots
+        if: always() # upload even when tests fail; that's when you need them most
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-chrome-report
+          path: reports/
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 2) Cross-browser run on BrowserStack (5 platforms from config/platforms.json).
+  #    Runs on pushes to main and when started manually.
+  # ---------------------------------------------------------------------------
+  browserstack:
+    needs: local-chrome # don't spend BrowserStack minutes if the basic suite is broken
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+    steps:
+      # Without secrets (e.g. a fresh fork) skip cleanly instead of failing red.
+      - name: Check BrowserStack secrets
+        id: creds
+        run: |
+          if [ -z "$BROWSERSTACK_USERNAME" ] || [ -z "$BROWSERSTACK_ACCESS_KEY" ]; then
+            echo "::notice::BrowserStack secrets are not set - skipping the BrowserStack run."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.present == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.creds.outputs.present == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.creds.outputs.present == 'true'
+        run: pip install -r requirements.txt
+
+      # -n 5 = 5 parallel sessions. Match this to your BrowserStack plan's parallel limit.
+      - name: Run tests on BrowserStack
+        if: steps.creds.outputs.present == 'true'
+        run: pytest --run-on browserstack -n 5 --html=reports/browserstack-report.html
+
+      - name: Upload report and screenshots
+        if: always() && steps.creds.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browserstack-report
+          path: reports/
+          if-no-files-found: ignore
