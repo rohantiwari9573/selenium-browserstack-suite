@@ -88,6 +88,18 @@ Each test runs once per platform in `config/platforms.json` (test IDs look like
 [Automate dashboard](https://automate.browserstack.com/) under project
 `selenium-browserstack-suite`, grouped into one build per run, with each session marked passed/failed.
 
+### BrowserStack API helper
+
+`tools/browserstack_api.py` talks to the Automate REST API with the credentials from `.env`
+(never printed):
+
+```bash
+python tools/browserstack_api.py plan       # your plan's parallel session limit -> max value for -n
+python tools/browserstack_api.py validate   # check every entry in platforms.json really exists
+python tools/browserstack_api.py builds     # latest builds and their status
+python tools/browserstack_api.py sessions   # every session of the latest build, with failure reasons
+```
+
 ## Run in parallel
 
 Parallelism comes from **pytest-xdist**: `-n N` starts N worker processes, each with its own
@@ -161,6 +173,20 @@ true. Look at the failure screenshot in the report first. Real mobile devices ar
 raise `DEFAULT_TIMEOUT` (e.g. `DEFAULT_TIMEOUT=20` in `.env`). Don't fix flakiness with `time.sleep`:
 wait for the specific condition the next step depends on (see `add_to_cart`, which waits for the
 button to change to "Remove").
+
+**Passes on desktop, times out on real phones**
+Responsive layouts hide or swap elements on small screens. Here, saucedemo hides the sort
+label ("Name (A to Z)") on phones, so a wait on that text never succeeded. Wait on state that
+exists on every layout (the `<select>`'s value) rather than on decorative text.
+
+**`StaleElementReferenceException`**
+The page re-rendered and replaced the element you were holding (React does this after
+sorting). Look the element up again inside the wait, and pass
+`ignored_exceptions=[StaleElementReferenceException]` to `WebDriverWait`; see `InventoryPage.sort_by`.
+
+**`NameResolutionError` / `ConnectionResetError 10054` against `hub.browserstack.com`**
+Your machine lost its network or DNS mid-run, not a test bug. The BrowserStack sessions then
+end as `TIMEOUT` (idle) on the dashboard. Rerun only what broke with `pytest --run-on browserstack -n 5 --lf`.
 
 **Testing a site that isn't public (localhost, staging behind a VPN)**
 BrowserStack's cloud browsers can't reach `localhost` or your private network. Use
