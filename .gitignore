@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+
+# Secrets: never commit real credentials
+.env
+
+# Test output
+reports/
+.pytest_cache/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# BrowserStack SDK / Local binaries and logs
+log/
+*.log
+browserstack.err
+local.log
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

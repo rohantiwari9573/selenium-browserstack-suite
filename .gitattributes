@@ -1,0 +1,4 @@
+# Keep LF line endings in the repo so shell scripts, the Dockerfile and the
+# Jenkinsfile work inside Linux containers even when edited on Windows.
+* text=auto eol=lf
+*.png binary
