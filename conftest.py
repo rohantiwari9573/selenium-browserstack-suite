@@ -201,8 +201,11 @@ def _mark_browserstack_session(driver, item) -> None:
     )
     if failed_report:
         status = "failed"
-        # The last line of the error is usually the most useful, e.g. "AssertionError: ...".
-        reason = str(failed_report.longrepr).strip().splitlines()[-1][:250]
+        # reprcrash.message is the error itself, e.g. "AssertionError: assert 'a' == 'b'".
+        # Fall back to the last line of the traceback if it isn't available.
+        crash = getattr(failed_report.longrepr, "reprcrash", None)
+        reason = crash.message.splitlines()[0] if crash else str(failed_report.longrepr).strip().splitlines()[-1]
+        reason = reason[:250]  # keep the dashboard message short
     else:
         status, reason = "passed", "All assertions passed"
 
