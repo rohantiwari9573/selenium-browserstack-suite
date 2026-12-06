@@ -92,7 +92,13 @@ def builds(limit: int = 5) -> list:
 def sessions(build_id: str | None = None) -> None:
     if build_id is None:
         build_id = get("builds.json?limit=1")[0]["automation_build"]["hashed_id"]
-    data = get(f"builds/{build_id}/sessions.json?limit=100")
+    data, offset = [], 0
+    while True:  # the API returns at most 100 sessions per page
+        page = get(f"builds/{build_id}/sessions.json?limit=100&offset={offset}")
+        data += page
+        if len(page) < 100:
+            break
+        offset += 100
     for entry in data:
         s = entry["automation_session"]
         device = s.get("device") or f"{s.get('os')} {s.get('os_version')}"
