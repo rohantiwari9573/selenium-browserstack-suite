@@ -1,0 +1,30 @@
+[
+  {
+    "id": "win11-chrome",
+    "browserName": "Chrome",
+    "browserVersion": "latest",
+    "bstack:options": {"os": "Windows", "osVersion": "11"}
+  },
+  {
+    "id": "win11-firefox",
+    "browserName": "Firefox",
+    "browserVersion": "latest",
+    "bstack:options": {"os": "Windows", "osVersion": "11"}
+  },
+  {
+    "id": "sonoma-safari",
+    "browserName": "Safari",
+    "browserVersion": "latest",
+    "bstack:options": {"os": "OS X", "osVersion": "Sonoma"}
+  },
+  {
+    "id": "galaxy-s23-chrome",
+    "browserName": "chrome",
+    "bstack:options": {"deviceName": "Samsung Galaxy S23", "osVersion": "13.0", "realMobile": "true"}
+  },
+  {
+    "id": "iphone15-safari",
+    "browserName": "safari",
+    "bstack:options": {"deviceName": "iPhone 15", "osVersion": "17", "realMobile": "true"}
+  }
+]
