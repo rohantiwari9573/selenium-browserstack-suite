@@ -1,7 +1,8 @@
 """Page object for the product list (inventory.html), including the header and side menu."""
 
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select
+from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from pages.base_page import BasePage
 
@@ -18,13 +19,12 @@ class InventoryPage(BasePage):
     ITEM_PRICES = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
     ITEM_IMAGES = (By.CSS_SELECTOR, ".inventory_item_img img")
     SORT_DROPDOWN = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
-    ACTIVE_SORT = (By.CSS_SELECTOR, "[data-test='active-option']")
     CART_LINK = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
     CART_BADGE = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
     MENU_BUTTON = (By.ID, "react-burger-menu-btn")
     LOGOUT_LINK = (By.CSS_SELECTOR, "[data-test='logout-sidebar-link']")
 
-    # Dropdown option values -> the label saucedemo shows once that sort is active.
+    # Dropdown option values and what they mean.
     SORT_OPTIONS = {
         "az": "Name (A to Z)",
         "za": "Name (Z to A)",
@@ -62,10 +62,23 @@ class InventoryPage(BasePage):
         return [el.get_attribute("src") for el in self.find_all(self.ITEM_IMAGES)]
 
     def sort_by(self, option_value: str) -> None:
-        """Pick a sort option, then wait until the page confirms it re-sorted."""
+        """Pick a sort option, then wait until the dropdown really holds that value.
+
+        We check the <select>'s *value*, not the "Name (A to Z)" label next to it:
+        on phone-sized screens saucedemo hides that label (only an icon shows),
+        so waiting for its text timed out on real iPhone/Android devices.
+
+        Sorting makes React re-render the dropdown, so the element we clicked can
+        go *stale* (it no longer exists in the page). We therefore look it up
+        again on every poll and treat "stale" as "not ready yet, keep polling".
+        """
+        if option_value not in self.SORT_OPTIONS:
+            raise ValueError(f"Unknown sort option {option_value!r}; use one of {list(self.SORT_OPTIONS)}")
         Select(self.find(self.SORT_DROPDOWN)).select_by_value(option_value)
-        expected_label = self.SORT_OPTIONS[option_value]
-        self.wait.until(lambda d: self.text_of(self.ACTIVE_SORT) == expected_label)
+
+        WebDriverWait(self.driver, self.timeout, ignored_exceptions=[StaleElementReferenceException]).until(
+            lambda d: d.find_element(*self.SORT_DROPDOWN).get_attribute("value") == option_value
+        )
 
     # ---- cart --------------------------------------------------------------
 
