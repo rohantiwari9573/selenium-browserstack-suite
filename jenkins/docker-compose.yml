@@ -1,0 +1,22 @@
+# Start Jenkins locally:   cd jenkins && docker compose up -d --build
+# Then open:               http://localhost:8080
+# First admin password:    docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-selenium
+    # platform: linux/amd64   # uncomment on Apple Silicon / ARM hosts (Chrome is amd64-only)
+    ports:
+      - "8080:8080"   # web UI
+      - "50000:50000" # inbound agents
+    environment:
+      # Jenkins' default Content-Security-Policy blocks the inline CSS/JS in the
+      # pytest-html report, so it renders blank. Relax it for this local demo instance only.
+      JAVA_OPTS: "-Dhudson.model.DirectoryBrowserSupport.CSP="
+    shm_size: "2gb" # Chrome crashes with Docker's default 64 MB /dev/shm
+    volumes:
+      - jenkins_home:/var/jenkins_home # keeps jobs and config between restarts
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
